@@ -1,0 +1,13 @@
+# IDE
+.idea/
+.vscode/
+
+# Python
+.venv/
+__pycache__/
+
+# Logs
+*.log
+
+# Local notes
+CLAUDE.md
