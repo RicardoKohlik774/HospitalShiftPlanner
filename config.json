@@ -1,0 +1,15 @@
+{
+  "first_day": "Mon",
+  "number_of_days": 2,
+  "shifts": [
+    {"name": "day", "doctors_needed": 1},
+    {"name": "night", "doctors_needed": 1}
+  ],
+  "doctors": {
+    "Adam": [],
+    "Barbora": []
+  },
+  "rules": [
+    {"type": "max_shifts_per_day", "max": 1}
+  ]
+}
