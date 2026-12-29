@@ -37,7 +37,7 @@ class TestSearch(unittest.TestCase):
         for schedule in schedules:
             self.assertEqual(schedules.count(schedule), 1)
 
-    def test_not_enough_doctors(self):
+    def test_few_doctors(self):
         self.assertEqual(find_all({"Adam": []}, 1), [])
 
 
