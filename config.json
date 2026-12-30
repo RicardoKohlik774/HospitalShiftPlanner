@@ -1,4 +1,5 @@
 {
+  "workers": 4,
   "first_day": "Mon",
   "number_of_days": 2,
   "shifts": [

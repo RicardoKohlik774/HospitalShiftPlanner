@@ -20,6 +20,7 @@ def save_and_load(config):
 class TestConfig(unittest.TestCase):
     def setUp(self):
         self.config = {
+            "workers": 2,
             "first_day": "Mon",
             "number_of_days": 2,
             "shifts": [{"name": "day", "doctors_needed": 1}],
@@ -33,6 +34,11 @@ class TestConfig(unittest.TestCase):
     def test_missing_key(self):
         del self.config["doctors"]
         with self.assertRaisesRegex(ValueError, "doctors is missing"):
+            save_and_load(self.config)
+
+    def test_no_workers(self):
+        self.config["workers"] = 0
+        with self.assertRaisesRegex(ValueError, "at least 1"):
             save_and_load(self.config)
 
     def test_unknown_rule(self):

@@ -1,6 +1,6 @@
 import json
 
-REQUIRED_KEYS = ["first_day", "number_of_days", "shifts", "doctors", "rules"]
+REQUIRED_KEYS = ["workers", "first_day", "number_of_days", "shifts", "doctors", "rules"]
 RULE_TYPES = ["max_shifts_per_day"]
 
 
@@ -11,6 +11,9 @@ def load_config(path):
     for key in REQUIRED_KEYS:
         if key not in config:
             raise ValueError(f"{key} is missing")
+
+    if config["workers"] < 1:
+        raise ValueError("workers must be at least 1")
 
     for rule in config["rules"]:
         if rule["type"] not in RULE_TYPES:

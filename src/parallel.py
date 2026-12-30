@@ -11,17 +11,17 @@ MAX_BATCHES = 100
 
 class ParallelSearch:
     def __init__(self, config, worker_count):
-        shifts = create_shifts(config)
+        self.shifts = create_shifts(config)
         self.tasks = Queue()
         self.results = Queue(MAX_BATCHES)
         self.switch = PauseSwitch()
         self.workers = []
         self.finished = 0
 
-        for task in create_tasks(config, shifts, worker_count * TASKS_PER_WORKER):
+        for task in create_tasks(config, self.shifts, worker_count * TASKS_PER_WORKER):
             self.tasks.put(task)
 
-        args = (config, shifts, self.tasks, self.results, self.switch)
+        args = (config, self.shifts, self.tasks, self.results, self.switch)
         for _ in range(worker_count):
             self.tasks.put(None)
             self.workers.append(Process(target=run_worker, args=args, daemon=True))
