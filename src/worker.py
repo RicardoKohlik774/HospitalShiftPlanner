@@ -3,12 +3,13 @@ import time
 from search import find_schedules
 
 BATCH_SIZE = 1000
-MAX_DELAY = 0.5
+MAX_DELAY = 0.05
 
 
 def run_worker(config, shifts, tasks, results, switch):
+    batch_size = 1 if config["limit"] else BATCH_SIZE
     batch = []
-    last_sent = time.time()
+    last_sent = 0
 
     while True:
         task = tasks.get()
@@ -16,7 +17,7 @@ def run_worker(config, shifts, tasks, results, switch):
             break
         for schedule in find_schedules(config, shifts, task, switch):
             batch.append(schedule)
-            if len(batch) == BATCH_SIZE or time.time() - last_sent > MAX_DELAY:
+            if len(batch) == batch_size or time.time() - last_sent > MAX_DELAY:
                 results.put(batch)
                 batch = []
                 last_sent = time.time()

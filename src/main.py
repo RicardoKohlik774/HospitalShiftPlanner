@@ -23,6 +23,9 @@ class App:
         self.search = None
         self.state = "ready"
         self.found = 0
+        self.elapsed = 0
+        self.last_update = 0
+        self.reason = ""
 
         self.window = tk.Tk()
         self.window.title("Hospital Shift Planner")
@@ -63,21 +66,27 @@ class App:
         self.show_info()
 
     def show_info(self):
-        self.info["text"] = f"State: {self.state}, schedules found: {self.found}"
+        self.info["text"] = (
+            f"State: {self.state} {self.reason}\n"
+            f"Schedules found: {self.found}, time: {self.elapsed:.1f} s"
+        )
 
     def start(self):
         self.found = 0
+        self.elapsed = 0
+        self.reason = ""
         self.output.delete("1.0", "end")
         self.workers_info["text"] = ""
         try:
-            config = load_config(CONFIG_PATH)
-            self.search = ParallelSearch(config, config["workers"])
+            self.config = load_config(CONFIG_PATH)
+            self.search = ParallelSearch(self.config, self.config["workers"])
         except (OSError, ValueError, KeyError) as error:
             self.set_state("ready")
             messagebox.showerror("Wrong configuration", str(error))
             return
 
         self.search.start()
+        self.last_update = time.time()
         self.set_state("running")
 
     def pause(self):
@@ -105,18 +114,36 @@ class App:
         self.workers_info["text"] = "\n".join(lines)
 
     def update(self):
+        now = time.time()
+        if self.state == "running":
+            self.elapsed += now - self.last_update
+        self.last_update = now
+
         if self.state in ("running", "paused"):
-            end = time.time() + 0.03
-            while time.time() < end and not self.search.is_done():
+            while time.time() < now + 0.03 and not self.search.is_done():
                 self.show_schedules(self.search.read(0.01))
             self.show_info()
-            if self.search.is_done():
-                self.set_state("finished")
+            self.check_end()
 
         self.window.after(20, self.update)
 
+    def check_end(self):
+        if self.found == self.config["limit"]:
+            self.finish("(limit reached)")
+        elif self.search.is_done():
+            self.finish("(all schedules found)" if self.found else "(no schedule exists)")
+        elif self.config["timeout"] and self.elapsed >= self.config["timeout"]:
+            self.finish("(time is up)")
+
+    def finish(self, reason):
+        self.search.stop()
+        self.reason = reason
+        self.set_state("finished")
+
     def show_schedules(self, schedules):
         for schedule in schedules:
+            if self.found == self.config["limit"]:
+                return
             self.found += 1
             if self.found <= MAX_SHOWN:
                 self.output.insert("end", f"Schedule {self.found}\n")

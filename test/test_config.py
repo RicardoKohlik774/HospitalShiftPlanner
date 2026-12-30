@@ -21,6 +21,8 @@ class TestConfig(unittest.TestCase):
     def setUp(self):
         self.config = {
             "workers": 2,
+            "limit": None,
+            "timeout": None,
             "first_day": "Mon",
             "number_of_days": 2,
             "shifts": [{"name": "day", "doctors_needed": 1}],
@@ -39,6 +41,11 @@ class TestConfig(unittest.TestCase):
     def test_no_workers(self):
         self.config["workers"] = 0
         with self.assertRaisesRegex(ValueError, "at least 1"):
+            save_and_load(self.config)
+
+    def test_wrong_limit(self):
+        self.config["limit"] = 0
+        with self.assertRaisesRegex(ValueError, "limit must be above 0"):
             save_and_load(self.config)
 
     def test_unknown_rule(self):

@@ -1,5 +1,7 @@
 {
   "workers": 4,
+  "limit": null,
+  "timeout": null,
   "first_day": "Mon",
   "number_of_days": 2,
   "shifts": [

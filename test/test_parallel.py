@@ -18,6 +18,7 @@ def read_all(search):
 class TestParallel(unittest.TestCase):
     def setUp(self):
         self.config = {
+            "limit": None,
             "first_day": "Mon",
             "number_of_days": 3,
             "shifts": [
