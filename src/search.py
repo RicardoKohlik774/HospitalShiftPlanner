@@ -33,13 +33,16 @@ def fill_shift(config, shifts, schedule):
     return new_schedules
 
 
-def find_schedules(config, shifts, schedule):
+def find_schedules(config, shifts, schedule, switch=None):
     if len(schedule) == len(shifts):
         yield schedule
         return
 
+    if switch:
+        switch.wait()
+
     for new_schedule in fill_shift(config, shifts, schedule):
-        yield from find_schedules(config, shifts, new_schedule)
+        yield from find_schedules(config, shifts, new_schedule, switch)
 
 
 def create_tasks(config, shifts, min_tasks):
