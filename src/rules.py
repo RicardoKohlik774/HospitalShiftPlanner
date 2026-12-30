@@ -31,7 +31,7 @@ def forbidden_next(rule, shifts, schedule):
     for shift, doctors in zip(shifts, schedule):
         if shift["day"] == last_shift["day"] - 1 and shift["name"] == first:
             for doctor in schedule[-1]:
-                if doctor in doctors:
+                if doctor in doctors and rule.get("doctor", doctor) == doctor:
                     return False
 
     return True
@@ -64,6 +64,22 @@ def min_shifts(rule, shifts, schedule):
     return possible >= rule["min"]
 
 
+def count_present(names, schedule):
+    return len([name for name in names if name in schedule[-1]])
+
+
+def min_qualified(rule, shifts, schedule):
+    return count_present(rule["doctors"], schedule) >= rule["min"]
+
+
+def only_with(rule, shifts, schedule):
+    return rule["doctor"] not in schedule[-1] or count_present(rule["others"], schedule) >= 1
+
+
+def not_together(rule, shifts, schedule):
+    return count_present(rule["doctors"], schedule) <= 1
+
+
 RULES = {
     "max_shifts_per_day": max_shifts_per_day,
     "days_off": days_off,
@@ -71,6 +87,9 @@ RULES = {
     "forbidden_next": forbidden_next,
     "max_shifts": max_shifts,
     "min_shifts": min_shifts,
+    "min_qualified": min_qualified,
+    "only_with": only_with,
+    "not_together": not_together,
 }
 
 

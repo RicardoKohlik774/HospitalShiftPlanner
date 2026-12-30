@@ -33,8 +33,20 @@ def check_rule(rule, config):
     if rule["type"] not in RULES:
         raise ValueError(f"unknown rule {rule['type']}")
 
-    if "doctor" in rule and rule["doctor"] not in config["doctors"]:
-        raise ValueError(f"unknown doctor {rule['doctor']}")
+    if rule["type"] == "min_qualified":
+        rule["doctors"] = []
+        for name, qualifications in config["doctors"].items():
+            if rule["qualification"] in qualifications:
+                rule["doctors"].append(name)
+        if not rule["doctors"]:
+            raise ValueError(f"nobody has qualification {rule['qualification']}")
+
+    names = rule.get("doctors", []) + rule.get("others", [])
+    if "doctor" in rule:
+        names.append(rule["doctor"])
+    for name in names:
+        if name not in config["doctors"]:
+            raise ValueError(f"unknown doctor {name}")
 
     for day in rule.get("days", []):
         if day not in WEEKDAYS:

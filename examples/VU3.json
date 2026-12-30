@@ -1,0 +1,31 @@
+{
+  "workers": 4,
+  "limit": 10,
+  "timeout": null,
+  "first_day": "Mon",
+  "number_of_days": 7,
+  "shifts": [
+    {"name": "day", "doctors_needed": 2},
+    {"name": "night", "doctors_needed": 2}
+  ],
+  "doctors": {
+    "Adam": ["surgery"],
+    "Barbora": ["surgery"],
+    "Cyril": ["surgery"],
+    "David": [],
+    "Eva": [],
+    "Filip": [],
+    "Gabriela": ["surgery", "intensive care"],
+    "Hana": ["anesthesiology"]
+  },
+  "rules": [
+    {"type": "max_shifts_per_day", "max": 1},
+    {"type": "min_qualified", "qualification": "surgery", "min": 1},
+    {"type": "only_with", "doctor": "David", "others": ["Adam", "Gabriela"]},
+    {"type": "not_together", "doctors": ["Barbora", "Cyril"]},
+    {"type": "days_off", "doctor": "Eva", "days": ["Tue", "Thu"]},
+    {"type": "days_off", "doctor": "Filip", "days": ["Sat", "Sun"]},
+    {"type": "only_shifts", "doctor": "Hana", "shifts": ["day"]},
+    {"type": "forbidden_next", "doctor": "Gabriela", "shifts": ["night", "night"]}
+  ]
+}

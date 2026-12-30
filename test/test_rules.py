@@ -6,7 +6,8 @@ PROJECT = Path(__file__).parent.parent
 sys.path.append(str(PROJECT / "src"))
 
 from config import load_config
-from rules import days_off, forbidden_next, max_shifts, min_shifts, only_shifts
+from rules import days_off, forbidden_next, max_shifts, min_qualified, min_shifts
+from rules import not_together, only_shifts, only_with
 from search import create_shifts, find_schedules
 
 
@@ -40,6 +41,21 @@ class TestRules(unittest.TestCase):
         rule = {"doctor": "David", "min": 2, "per": "week"}
         self.assertTrue(min_shifts(rule, self.shifts, [["Eva"], ["Eva"]]))
         self.assertFalse(min_shifts(rule, self.shifts, [["Eva"], ["Eva"], ["Eva"]]))
+
+    def test_min_qualified(self):
+        rule = {"doctors": ["Adam", "Barbora"], "min": 1}
+        self.assertTrue(min_qualified(rule, self.shifts, [["Adam", "Eva"]]))
+        self.assertFalse(min_qualified(rule, self.shifts, [["David", "Eva"]]))
+
+    def test_only_with(self):
+        rule = {"doctor": "David", "others": ["Adam", "Gabriela"]}
+        self.assertTrue(only_with(rule, self.shifts, [["Adam", "David"]]))
+        self.assertFalse(only_with(rule, self.shifts, [["David", "Eva"]]))
+
+    def test_not_together(self):
+        rule = {"doctors": ["Barbora", "Cyril"]}
+        self.assertTrue(not_together(rule, self.shifts, [["Adam", "Cyril"]]))
+        self.assertFalse(not_together(rule, self.shifts, [["Barbora", "Cyril"]]))
 
     def test_vt2(self):
         self.config["number_of_days"] = 3
