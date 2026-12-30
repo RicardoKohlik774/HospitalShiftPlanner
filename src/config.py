@@ -1,9 +1,11 @@
 import json
 
+from rules import RULES
+from search import WEEKDAYS
+
 REQUIRED_KEYS = [
     "workers", "limit", "timeout", "first_day", "number_of_days", "shifts", "doctors", "rules",
 ]
-RULE_TYPES = ["max_shifts_per_day"]
 
 
 def load_config(path):
@@ -22,7 +24,23 @@ def load_config(path):
             raise ValueError(f"{key} must be above 0 or null")
 
     for rule in config["rules"]:
-        if rule["type"] not in RULE_TYPES:
-            raise ValueError(f"unknown rule {rule['type']}")
+        check_rule(rule, config)
 
     return config
+
+
+def check_rule(rule, config):
+    if rule["type"] not in RULES:
+        raise ValueError(f"unknown rule {rule['type']}")
+
+    if "doctor" in rule and rule["doctor"] not in config["doctors"]:
+        raise ValueError(f"unknown doctor {rule['doctor']}")
+
+    for day in rule.get("days", []):
+        if day not in WEEKDAYS:
+            raise ValueError(f"unknown day {day}")
+
+    shift_names = [shift["name"] for shift in config["shifts"]]
+    for name in rule.get("shifts", []):
+        if name not in shift_names:
+            raise ValueError(f"unknown shift {name}")

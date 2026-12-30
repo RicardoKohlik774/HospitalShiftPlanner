@@ -1,0 +1,27 @@
+{
+  "workers": 4,
+  "limit": null,
+  "timeout": null,
+  "first_day": "Mon",
+  "number_of_days": 7,
+  "shifts": [
+    {"name": "day", "doctors_needed": 1},
+    {"name": "night", "doctors_needed": 1}
+  ],
+  "doctors": {
+    "Adam": [],
+    "Barbora": [],
+    "Cyril": [],
+    "David": [],
+    "Eva": []
+  },
+  "rules": [
+    {"type": "max_shifts_per_day", "max": 1},
+    {"type": "forbidden_next", "shifts": ["night", "day"]},
+    {"type": "days_off", "doctor": "Adam", "days": ["Mon", "Wed"]},
+    {"type": "days_off", "doctor": "Barbora", "days": ["Sat", "Sun"]},
+    {"type": "only_shifts", "doctor": "Cyril", "shifts": ["night"]},
+    {"type": "min_shifts", "doctor": "David", "min": 2, "per": "week"},
+    {"type": "max_shifts", "doctor": "Eva", "max": 3, "per": "week"}
+  ]
+}

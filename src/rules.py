@@ -12,7 +12,66 @@ def max_shifts_per_day(rule, shifts, schedule):
     return True
 
 
-RULES = {"max_shifts_per_day": max_shifts_per_day}
+def days_off(rule, shifts, schedule):
+    last_shift = shifts[len(schedule) - 1]
+    return rule["doctor"] not in schedule[-1] or last_shift["weekday"] not in rule["days"]
+
+
+def only_shifts(rule, shifts, schedule):
+    last_shift = shifts[len(schedule) - 1]
+    return rule["doctor"] not in schedule[-1] or last_shift["name"] in rule["shifts"]
+
+
+def forbidden_next(rule, shifts, schedule):
+    first, second = rule["shifts"]
+    last_shift = shifts[len(schedule) - 1]
+    if last_shift["name"] != second:
+        return True
+
+    for shift, doctors in zip(shifts, schedule):
+        if shift["day"] == last_shift["day"] - 1 and shift["name"] == first:
+            for doctor in schedule[-1]:
+                if doctor in doctors:
+                    return False
+
+    return True
+
+
+def same_period(rule, first, second):
+    return rule["per"] == "period" or first["day"] // 7 == second["day"] // 7
+
+
+def max_shifts(rule, shifts, schedule):
+    last_shift = shifts[len(schedule) - 1]
+    count = 0
+
+    for shift, doctors in zip(shifts, schedule):
+        if same_period(rule, shift, last_shift) and rule["doctor"] in doctors:
+            count += 1
+
+    return count <= rule["max"]
+
+
+def min_shifts(rule, shifts, schedule):
+    last_shift = shifts[len(schedule) - 1]
+    possible = 0
+
+    for i, shift in enumerate(shifts):
+        if same_period(rule, shift, last_shift):
+            if i >= len(schedule) or rule["doctor"] in schedule[i]:
+                possible += 1
+
+    return possible >= rule["min"]
+
+
+RULES = {
+    "max_shifts_per_day": max_shifts_per_day,
+    "days_off": days_off,
+    "only_shifts": only_shifts,
+    "forbidden_next": forbidden_next,
+    "max_shifts": max_shifts,
+    "min_shifts": min_shifts,
+}
 
 
 def is_allowed(config, shifts, schedule):
