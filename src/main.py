@@ -1,3 +1,4 @@
+import json
 import time
 import tkinter as tk
 from pathlib import Path
@@ -5,9 +6,11 @@ from tkinter import messagebox
 from tkinter.scrolledtext import ScrolledText
 
 from config import load_config
+from log import create_log_folder, read_last_line, write_log
 from parallel import ParallelSearch
 
 CONFIG_PATH = Path(__file__).parent.parent / "config.json"
+LOGS_PATH = CONFIG_PATH.parent / "logs"
 MAX_SHOWN = 100
 
 ACTIVE_BUTTONS = {
@@ -79,38 +82,48 @@ class App:
         self.workers_info["text"] = ""
         try:
             self.config = load_config(CONFIG_PATH)
-            self.search = ParallelSearch(self.config, self.config["workers"])
+            self.log_folder = create_log_folder(LOGS_PATH)
+            self.search = ParallelSearch(self.config, self.config["workers"], self.log_folder)
         except (OSError, ValueError, KeyError) as error:
             self.set_state("ready")
             messagebox.showerror("Wrong configuration", str(error))
             return
 
+        self.log(f"started with config {json.dumps(self.config, ensure_ascii=False)}")
         self.search.start()
         self.last_update = time.time()
         self.set_state("running")
 
+    def log(self, text):
+        write_log(self.log_folder / "main.log", f"{text}, schedules found: {self.found}")
+
     def pause(self):
         self.search.pause()
+        self.log("paused")
         self.set_state("paused")
 
     def resume(self):
         self.search.resume()
+        self.log("resumed")
         self.set_state("running")
 
     def restart(self):
         self.search.stop()
+        self.log("restarted")
         self.start()
 
     def exit(self):
         if self.search:
             self.search.stop()
+            self.log("exit")
         self.window.destroy()
 
     def show_status(self):
         lines = []
         for number, worker in enumerate(self.search.workers, 1):
             activity = self.state if worker.is_alive() else "finished"
-            lines.append(f"Worker {number} (PID {worker.pid}): {activity}")
+            last_line = read_last_line(self.log_folder / f"worker{number}.log")
+            lines.append(f"Worker {number} (PID {worker.pid}): {activity}, {last_line}")
         self.workers_info["text"] = "\n".join(lines)
 
     def update(self):
@@ -139,6 +152,7 @@ class App:
 
     def finish(self, reason):
         self.search.stop()
+        self.log(f"finished {reason}")
         self.reason = reason
         self.set_state("finished")
 

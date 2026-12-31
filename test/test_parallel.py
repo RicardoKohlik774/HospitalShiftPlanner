@@ -1,4 +1,5 @@
 import sys
+import tempfile
 import time
 import unittest
 from pathlib import Path
@@ -31,7 +32,10 @@ class TestParallel(unittest.TestCase):
             "doctors": {"Adam": [], "Barbora": [], "Cyril": []},
             "rules": [{"type": "max_shifts_per_day", "max": 1}],
         }
-        self.search = ParallelSearch(self.config, 3)
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.logs = Path(temp.name)
+        self.search = ParallelSearch(self.config, 3, self.logs)
 
     def tearDown(self):
         self.search.stop()
@@ -44,6 +48,18 @@ class TestParallel(unittest.TestCase):
         self.assertEqual(len(single), 216)
         self.assertEqual(sorted(parallel), sorted(single))
 
+    def test_log_all_tasks(self):
+        self.search.start()
+        read_all(self.search)
+        for worker in self.search.workers:
+            worker.join()
+
+        text = "".join(path.read_text(encoding="utf-8") for path in self.logs.glob("worker*.log"))
+        tasks = [line.split("task: ")[1] for line in text.splitlines() if "searching task" in line]
+        self.assertEqual(len(tasks), 36)
+        self.assertEqual(len(set(tasks)), 36)
+        self.assertEqual(text.count("task done"), 36)
+
     def test_pause(self):
         self.search.start()
         self.search.pause()
@@ -53,7 +69,7 @@ class TestParallel(unittest.TestCase):
         self.assertEqual(len(read_all(self.search)), 216)
 
     def test_bad_day(self):
-        self.search = ParallelSearch(load_config(PROJECT / "examples" / "R5X.json"), 1)
+        self.search = ParallelSearch(load_config(PROJECT / "examples" / "R5X.json"), 1, self.logs)
         self.search.start()
         end = time.time() + 10
         while not self.search.bad_day.value and time.time() < end:
