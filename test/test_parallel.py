@@ -2,6 +2,7 @@ import sys
 import tempfile
 import time
 import unittest
+from multiprocessing import Process
 from pathlib import Path
 
 PROJECT = Path(__file__).parent.parent
@@ -10,6 +11,7 @@ sys.path.append(str(PROJECT / "src"))
 from config import load_config
 from parallel import ParallelSearch
 from search import create_shifts, find_schedules
+from worker import run_process, run_worker
 
 
 def read_all(search):
@@ -75,6 +77,23 @@ class TestParallel(unittest.TestCase):
         while not self.search.bad_day.value and time.time() < end:
             time.sleep(0.01)
         self.assertEqual(self.search.bad_day.value, 5)
+
+    def test_crash(self):
+        self.search.start()
+        self.assertFalse(self.search.has_crashed())
+        self.search.pause()
+        self.search.workers[0].kill()
+        self.search.workers[0].join()
+        self.assertTrue(self.search.has_crashed())
+
+    def test_error_in_log(self):
+        self.search.start()
+        path = self.logs / "broken.log"
+        process = Process(target=run_process, args=(run_worker, path))
+        process.start()
+        process.join()
+        self.assertEqual(process.exitcode, 1)
+        self.assertIn("TypeError", path.read_text(encoding="utf-8"))
 
     def test_stop(self):
         self.search.start()

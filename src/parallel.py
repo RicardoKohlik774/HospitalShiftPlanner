@@ -3,7 +3,7 @@ from queue import Empty
 
 from pause import PauseSwitch
 from search import create_shifts, create_tasks
-from worker import check_days, run_worker
+from worker import check_days, run_process, run_worker
 
 TASKS_PER_WORKER = 10
 MAX_BATCHES = 100
@@ -24,12 +24,13 @@ class ParallelSearch:
         for number in range(1, worker_count + 1):
             self.tasks.put(None)
             log_path = log_folder / f"worker{number}.log"
-            args = (config, self.shifts, self.tasks, self.results, self.switch, log_path)
-            self.workers.append(Process(target=run_worker, args=args, daemon=True))
+            args = (run_worker, log_path, config, self.shifts, self.tasks, self.results, self.switch)
+            self.workers.append(Process(target=run_process, args=args, daemon=True))
 
         self.bad_day = Value("i", 0, lock=False)
-        args = (config, self.shifts, self.bad_day, self.switch, log_folder / "check.log")
-        self.checker = Process(target=check_days, args=args, daemon=True)
+        log_path = log_folder / "check.log"
+        args = (check_days, log_path, config, self.shifts, self.bad_day, self.switch)
+        self.checker = Process(target=run_process, args=args, daemon=True)
 
     def start(self):
         for process in [*self.workers, self.checker]:
@@ -60,3 +61,6 @@ class ParallelSearch:
 
     def is_done(self):
         return self.finished == len(self.workers)
+
+    def has_crashed(self):
+        return any(worker.exitcode for worker in self.workers)

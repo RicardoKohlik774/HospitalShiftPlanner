@@ -147,6 +147,8 @@ class App:
             self.finish(f"(no schedule exists, day {self.search.bad_day.value} cannot be covered)")
         elif self.search.is_done():
             self.finish("(all schedules found)" if self.found else "(no schedule exists)")
+        elif self.search.has_crashed():
+            self.finish("(a worker crashed, some schedules are missing)")
         elif self.config["timeout"] and self.elapsed >= self.config["timeout"]:
             self.finish("(time is up)")
 
