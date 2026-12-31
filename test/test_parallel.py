@@ -1,9 +1,12 @@
 import sys
+import time
 import unittest
 from pathlib import Path
 
-sys.path.append(str(Path(__file__).parent.parent / "src"))
+PROJECT = Path(__file__).parent.parent
+sys.path.append(str(PROJECT / "src"))
 
+from config import load_config
 from parallel import ParallelSearch
 from search import create_shifts, find_schedules
 
@@ -48,6 +51,14 @@ class TestParallel(unittest.TestCase):
 
         self.search.resume()
         self.assertEqual(len(read_all(self.search)), 216)
+
+    def test_bad_day(self):
+        self.search = ParallelSearch(load_config(PROJECT / "examples" / "R5X.json"), 1)
+        self.search.start()
+        end = time.time() + 10
+        while not self.search.bad_day.value and time.time() < end:
+            time.sleep(0.01)
+        self.assertEqual(self.search.bad_day.value, 5)
 
     def test_stop(self):
         self.search.start()

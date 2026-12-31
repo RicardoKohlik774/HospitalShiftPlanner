@@ -1,0 +1,38 @@
+{
+  "workers": 4,
+  "limit": 1,
+  "timeout": null,
+  "first_day": "Mon",
+  "number_of_days": 28,
+  "shifts": [
+    {"name": "day", "doctors_needed": 3, "days": ["Mon", "Tue", "Wed", "Thu", "Fri"]},
+    {"name": "day", "doctors_needed": 2, "days": ["Sat", "Sun"]},
+    {"name": "night", "doctors_needed": 2}
+  ],
+  "doctors": {
+    "Adam": [],
+    "Barbora": [],
+    "Cyril": [],
+    "David": [],
+    "Eva": [],
+    "Filip": [],
+    "Gabriela": [],
+    "Hana": [],
+    "Ivan": [],
+    "Jana": []
+  },
+  "preferences": {
+    "Ivan": ["night"],
+    "Jana": ["day"]
+  },
+  "rules": [
+    {"type": "max_shifts_per_day", "max": 1},
+    {"type": "days_off", "doctor": "Adam", "from": 8, "to": 14},
+    {"type": "days_off", "doctor": "Barbora", "days": ["Mon"], "from": 1, "to": 21},
+    {"type": "only_shifts", "doctor": "Cyril", "shifts": ["day"], "from": 1, "to": 14},
+    {"type": "max_shifts", "doctor": "David", "max": 8, "per": "period"},
+    {"type": "not_together", "doctors": ["Eva", "Filip"], "days": ["Mon", "Tue", "Wed", "Thu", "Fri"]},
+    {"type": "max_days_in_row", "doctor": "Gabriela", "max": 3},
+    {"type": "min_shifts", "doctor": "Hana", "min": 1, "per": "week", "shifts": ["day"]}
+  ]
+}

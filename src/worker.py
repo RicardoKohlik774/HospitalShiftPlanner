@@ -24,3 +24,15 @@ def run_worker(config, shifts, tasks, results, switch):
 
     results.put(batch)
     results.put(None)
+
+
+def check_days(config, shifts, bad_day, switch):
+    rules = [rule for rule in config["rules"] if rule["type"] != "min_shifts"]
+    day_config = {**config, "rules": rules}
+
+    for day in range(config["number_of_days"]):
+        day_shifts = [shift for shift in shifts if shift["day"] == day]
+        schedules = find_schedules(day_config, day_shifts, [], switch)
+        if next(schedules, None) is None:
+            bad_day.value = day + 1
+            return

@@ -6,8 +6,8 @@ PROJECT = Path(__file__).parent.parent
 sys.path.append(str(PROJECT / "src"))
 
 from config import load_config
-from rules import days_off, forbidden_next, max_shifts, min_qualified, min_shifts
-from rules import not_together, only_shifts, only_with
+from rules import forbidden_next, is_allowed, max_days_in_row, max_shifts, min_qualified
+from rules import min_shifts, not_together, only_shifts, only_with
 from search import create_shifts, find_schedules
 
 
@@ -18,9 +18,19 @@ class TestRules(unittest.TestCase):
         self.shifts = create_shifts(self.config)
 
     def test_days_off(self):
-        rule = {"doctor": "Adam", "days": ["Mon"]}
-        self.assertFalse(days_off(rule, self.shifts, [["Adam"]]))
-        self.assertTrue(days_off(rule, self.shifts, [["Eva"], ["Eva"], ["Adam"]]))
+        config = {"rules": [{"type": "days_off", "doctor": "Adam", "days": ["Mon"]}]}
+        self.assertFalse(is_allowed(config, self.shifts, [["Adam"]]))
+        self.assertTrue(is_allowed(config, self.shifts, [["Eva"], ["Eva"], ["Adam"]]))
+
+    def test_from_to(self):
+        config = {"rules": [{"type": "days_off", "doctor": "Adam", "from": 2, "to": 2}]}
+        self.assertTrue(is_allowed(config, self.shifts, [["Adam"]]))
+        self.assertFalse(is_allowed(config, self.shifts, [["Eva"], ["Eva"], ["Adam"]]))
+
+    def test_max_days_in_row(self):
+        rule = {"doctor": "Adam", "max": 1}
+        self.assertTrue(max_days_in_row(rule, self.shifts, [["Adam"], ["Eva"]]))
+        self.assertFalse(max_days_in_row(rule, self.shifts, [["Adam"], ["Eva"], ["Adam"]]))
 
     def test_only_shifts(self):
         rule = {"doctor": "Cyril", "shifts": ["night"]}

@@ -6,6 +6,10 @@ from search import WEEKDAYS
 REQUIRED_KEYS = [
     "workers", "limit", "timeout", "first_day", "number_of_days", "shifts", "doctors", "rules",
 ]
+RULE_KEYS = [
+    "type", "doctor", "doctors", "others", "qualification",
+    "days", "from", "to", "shifts", "max", "min", "per",
+]
 
 
 def load_config(path):
@@ -23,15 +27,36 @@ def load_config(path):
         if config[key] is not None and config[key] <= 0:
             raise ValueError(f"{key} must be above 0 or null")
 
+    for shift in config["shifts"]:
+        check_names(shift.get("days", []), WEEKDAYS, "day")
+
+    for doctor, shift_names in config.get("preferences", {}).items():
+        check_names([doctor], config["doctors"], "doctor")
+        check_names(shift_names, get_shift_names(config), "shift")
+
     for rule in config["rules"]:
         check_rule(rule, config)
 
     return config
 
 
+def get_shift_names(config):
+    return [shift["name"] for shift in config["shifts"]]
+
+
+def check_names(names, known_names, kind):
+    for name in names:
+        if name not in known_names:
+            raise ValueError(f"unknown {kind} {name}")
+
+
 def check_rule(rule, config):
     if rule["type"] not in RULES:
         raise ValueError(f"unknown rule {rule['type']}")
+
+    for key in rule:
+        if key not in RULE_KEYS:
+            raise ValueError(f"unknown key {key} in rule {rule['type']}")
 
     if rule["type"] == "min_qualified":
         rule["doctors"] = []
@@ -44,15 +69,7 @@ def check_rule(rule, config):
     names = rule.get("doctors", []) + rule.get("others", [])
     if "doctor" in rule:
         names.append(rule["doctor"])
-    for name in names:
-        if name not in config["doctors"]:
-            raise ValueError(f"unknown doctor {name}")
 
-    for day in rule.get("days", []):
-        if day not in WEEKDAYS:
-            raise ValueError(f"unknown day {day}")
-
-    shift_names = [shift["name"] for shift in config["shifts"]]
-    for name in rule.get("shifts", []):
-        if name not in shift_names:
-            raise ValueError(f"unknown shift {name}")
+    check_names(names, config["doctors"], "doctor")
+    check_names(rule.get("days", []), WEEKDAYS, "day")
+    check_names(rule.get("shifts", []), get_shift_names(config), "shift")

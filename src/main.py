@@ -130,6 +130,8 @@ class App:
     def check_end(self):
         if self.found == self.config["limit"]:
             self.finish("(limit reached)")
+        elif self.search.bad_day.value:
+            self.finish(f"(no schedule exists, day {self.search.bad_day.value} cannot be covered)")
         elif self.search.is_done():
             self.finish("(all schedules found)" if self.found else "(no schedule exists)")
         elif self.config["timeout"] and self.elapsed >= self.config["timeout"]:

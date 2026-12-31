@@ -37,6 +37,21 @@ class TestSearch(unittest.TestCase):
         for schedule in schedules:
             self.assertEqual(schedules.count(schedule), 1)
 
+    def test_weekend_and_preferences(self):
+        config = {
+            "first_day": "Fri",
+            "number_of_days": 2,
+            "shifts": [
+                {"name": "day", "doctors_needed": 2, "days": ["Fri"]},
+                {"name": "day", "doctors_needed": 1, "days": ["Sat"]},
+            ],
+            "doctors": {"Adam": [], "Ivan": [], "Jana": []},
+            "preferences": {"Ivan": ["night"], "Jana": ["day"]},
+            "rules": [],
+        }
+        first = next(find_schedules(config, create_shifts(config), []))
+        self.assertEqual(first, [("Jana", "Adam"), ("Jana",)])
+
     def test_few_doctors(self):
         self.assertEqual(find_all({"Adam": []}, 1), [])
 

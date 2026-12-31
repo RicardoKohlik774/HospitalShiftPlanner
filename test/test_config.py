@@ -53,6 +53,11 @@ class TestConfig(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unknown rule nonsense"):
             save_and_load(self.config)
 
+    def test_unknown_key(self):
+        self.config["rules"] = [{"type": "days_off", "doctor": "Adam", "form": 8}]
+        with self.assertRaisesRegex(ValueError, "unknown key form"):
+            save_and_load(self.config)
+
     def test_unknown_doctor(self):
         self.config["rules"] = [{"type": "days_off", "doctor": "Adm", "days": ["Mon"]}]
         with self.assertRaisesRegex(ValueError, "unknown doctor Adm"):

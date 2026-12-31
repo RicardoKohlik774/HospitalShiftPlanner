@@ -1,9 +1,9 @@
-from multiprocessing import Process, Queue
+from multiprocessing import Process, Queue, Value
 from queue import Empty
 
 from pause import PauseSwitch
 from search import create_shifts, create_tasks
-from worker import run_worker
+from worker import check_days, run_worker
 
 TASKS_PER_WORKER = 10
 MAX_BATCHES = 100
@@ -26,9 +26,13 @@ class ParallelSearch:
             self.tasks.put(None)
             self.workers.append(Process(target=run_worker, args=args, daemon=True))
 
+        self.bad_day = Value("i", 0, lock=False)
+        args = (config, self.shifts, self.bad_day, self.switch)
+        self.checker = Process(target=check_days, args=args, daemon=True)
+
     def start(self):
-        for worker in self.workers:
-            worker.start()
+        for process in [*self.workers, self.checker]:
+            process.start()
 
     def pause(self):
         self.switch.pause()
@@ -38,9 +42,9 @@ class ParallelSearch:
 
     def stop(self):
         self.tasks.cancel_join_thread()
-        for worker in self.workers:
-            worker.terminate()
-            worker.join()
+        for process in [*self.workers, self.checker]:
+            process.terminate()
+            process.join()
 
     def read(self, timeout):
         try:
