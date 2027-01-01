@@ -7,7 +7,17 @@
 __pycache__/
 
 # Logs
+logs/
 *.log
+
+# Results
+results/
+
+# Build
+build/
+dist/
+*.spec
 
 # Local notes
 CLAUDE.md
+.claude/

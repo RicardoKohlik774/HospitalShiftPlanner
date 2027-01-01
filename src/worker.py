@@ -61,7 +61,7 @@ def run_worker(log_path, config, shifts, tasks, results, switch):
 
 
 def check_days(log_path, config, shifts, bad_day, switch):
-    rules = [rule for rule in config["rules"] if rule["type"] != "min_shifts"]
+    rules = [rule for rule in config["rules"] if rule["type"] not in ("min_shifts", "max_changes")]
     day_config = {**config, "rules": rules}
 
     for day in range(config["number_of_days"]):

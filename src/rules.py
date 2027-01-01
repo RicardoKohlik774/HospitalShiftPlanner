@@ -105,6 +105,14 @@ def not_together(rule, shifts, schedule):
     return count_present(rule["doctors"], schedule) <= 1
 
 
+def max_changes(rule, shifts, schedule):
+    changes = 0
+    for shift, old, new in zip(shifts, rule["schedule"], schedule):
+        if is_active(rule, shift):
+            changes += len(set(new) - set(old))
+    return changes <= rule["max"]
+
+
 RULES = {
     "max_shifts_per_day": max_shifts_per_day,
     "days_off": days_off,
@@ -116,6 +124,7 @@ RULES = {
     "min_qualified": min_qualified,
     "only_with": only_with,
     "not_together": not_together,
+    "max_changes": max_changes,
 }
 
 
